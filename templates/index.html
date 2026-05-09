@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minimalist Web Shop</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f5f1e8;
+        --panel: #fffaf2;
+        --text: #1f1a17;
+        --muted: #6c6258;
+        --accent: #2f5d62;
+        --accent-strong: #23464a;
+        --border: rgba(31, 26, 23, 0.12);
+        --shadow: 0 24px 60px rgba(31, 26, 23, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(47, 93, 98, 0.12), transparent 30%),
+          linear-gradient(180deg, #faf6ef, var(--bg));
+        color: var(--text);
+      }
+
+      .page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+
+      .hero,
+      .panel {
+        background: rgba(255, 250, 242, 0.9);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .hero {
+        padding: 28px;
+        border-radius: 28px;
+        margin-bottom: 24px;
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.74rem;
+        color: var(--accent);
+        margin: 0 0 12px;
+      }
+
+      h1 {
+        font-size: clamp(2.4rem, 5vw, 4.6rem);
+        line-height: 0.95;
+        margin: 0 0 14px;
+        max-width: 12ch;
+      }
+
+      .subtext {
+        max-width: 60ch;
+        color: var(--muted);
+        font-size: 1.05rem;
+        line-height: 1.7;
+        margin: 0;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+        gap: 24px;
+      }
+
+      .panel {
+        border-radius: 24px;
+        padding: 22px;
+      }
+
+      .panel h2 {
+        margin: 0 0 18px;
+        font-size: 1.5rem;
+      }
+
+      .products {
+        display: grid;
+        gap: 14px;
+      }
+
+      .product {
+        padding: 16px 18px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.75);
+      }
+
+      .product header {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+        margin-bottom: 8px;
+      }
+
+      .product h3 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+
+      .price {
+        color: var(--accent-strong);
+        font-weight: 700;
+      }
+
+      .product p,
+      .assistant-log,
+      .help-copy {
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .chatbox {
+        display: grid;
+        gap: 14px;
+      }
+
+      .assistant-log {
+        min-height: 300px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.75);
+        white-space: pre-wrap;
+      }
+
+      form {
+        display: grid;
+        gap: 12px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        resize: vertical;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 14px 16px;
+        font: inherit;
+        color: var(--text);
+        background: #fff;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 18px;
+        background: var(--accent);
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        justify-self: start;
+      }
+
+      button:hover {
+        background: var(--accent-strong);
+      }
+
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Minimalist web shop</p>
+        <h1>Thoughtful essentials, presented simply.</h1>
+        <p class="subtext">
+          Browse a small curated catalog and ask the built-in assistant questions about
+          the products, prices, or descriptions.
+        </p>
+      </section>
+
+      <section class="layout">
+        <article class="panel">
+          <h2>Catalog</h2>
+          <div class="products">
+            {% for product in products %}
+            <div class="product">
+              <header>
+                <h3>{{ product.name }}</h3>
+                <span class="price">${{ product.price }}</span>
+              </header>
+              <p>{{ product.description }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        </article>
+
+        <aside class="panel">
+          <h2>Assistant</h2>
+          <div id="assistant-log" class="assistant-log">Ask about the catalog to get a short answer here.</div>
+          <form id="chat-form">
+            <label class="help-copy" for="message">Try: Which item is best for everyday use?</label>
+            <textarea id="message" name="message" placeholder="Ask a question about the products"></textarea>
+            <button type="submit">Send</button>
+          </form>
+        </aside>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById('chat-form');
+      const messageField = document.getElementById('message');
+      const assistantLog = document.getElementById('assistant-log');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const message = messageField.value.trim();
+        if (!message) {
+          return;
+        }
+
+        assistantLog.textContent = 'Thinking...';
+
+        try {
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message }),
+          });
+          const data = await response.json();
+          if (!response.ok) {
+            throw new Error(data.detail || 'Assistant request failed');
+          }
+          assistantLog.textContent = data.reply;
+        } catch (error) {
+          assistantLog.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>
