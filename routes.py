@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from dataclasses import asdict
 from typing import Annotated, Literal
 
@@ -10,12 +11,13 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from starlette.templating import Jinja2Templates
 
-from ai_assistant import AssistantClient, build_system_prompt
+from ai_assistant import AssistantClient, DeterministicAssistant, build_system_prompt
 from catalog import list_products
 
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
+logger = logging.getLogger(__name__)
 
 
 class AssistantRequest(BaseModel):
@@ -90,10 +92,15 @@ async def chat(
 ) -> AssistantResponse:
     """Answer a customer question about the catalog."""
 
+    system_prompt = build_system_prompt()
     try:
-        reply = await assistant.complete(build_system_prompt(), payload.message)
+        reply = await assistant.complete(system_prompt, payload.message)
     except Exception as exc:  # pragma: no cover - defensive boundary
-        raise HTTPException(status_code=502, detail="Assistant unavailable") from exc
+        logger.exception("Primary assistant failed; switching to deterministic fallback")
+        try:
+            reply = await DeterministicAssistant().complete(system_prompt, payload.message)
+        except Exception as fallback_exc:  # pragma: no cover - defensive boundary
+            raise HTTPException(status_code=502, detail="Assistant unavailable") from fallback_exc
     return AssistantResponse(reply=reply)
 
 

@@ -31,7 +31,7 @@
       }
 
       .page {
-        max-width: 1100px;
+        max-width: 1120px;
         margin: 0 auto;
         padding: 32px 20px 48px;
       }
@@ -45,9 +45,23 @@
       }
 
       .hero {
-        padding: 28px;
+        position: relative;
         border-radius: 28px;
         margin-bottom: 24px;
+        padding: 28px;
+        overflow: hidden;
+      }
+
+      .hero-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 42%);
+        align-items: center;
+        gap: 20px;
+      }
+
+      .hero-copy {
+        position: relative;
+        z-index: 2;
       }
 
       .eyebrow {
@@ -59,24 +73,37 @@
       }
 
       h1 {
-        font-size: clamp(2.4rem, 5vw, 4.6rem);
+        font-size: clamp(2.3rem, 5vw, 4.3rem);
         line-height: 0.95;
         margin: 0 0 14px;
-        max-width: 12ch;
+        max-width: 13ch;
       }
 
       .subtext {
-        max-width: 60ch;
+        max-width: 56ch;
         color: var(--muted);
         font-size: 1.05rem;
         line-height: 1.7;
         margin: 0;
       }
 
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
-        gap: 24px;
+      .hero-art-wrap {
+        position: relative;
+        min-height: 180px;
+        z-index: 1;
+      }
+
+      .hero-art {
+        position: absolute;
+        inset: -8px -28px -10px 0;
+        width: calc(100% + 28px);
+        height: calc(100% + 18px);
+        mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0));
+        -webkit-mask-image: linear-gradient(
+          to left,
+          rgba(0, 0, 0, 1) 56%,
+          rgba(0, 0, 0, 0)
+        );
       }
 
       .panel {
@@ -84,21 +111,73 @@
         padding: 22px;
       }
 
-      .panel h2 {
-        margin: 0 0 18px;
+      .catalog-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+
+      .catalog-head h2 {
+        margin: 0;
         font-size: 1.5rem;
+      }
+
+      .view-toggle-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .icon-toggle {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.65);
+        color: var(--accent-strong);
+        display: grid;
+        place-items: center;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .icon-toggle svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
+
+      .icon-toggle[aria-pressed="true"] {
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent;
       }
 
       .products {
         display: grid;
-        gap: 14px;
+        gap: 18px;
+      }
+
+      .products.grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+
+      .products.list {
+        grid-template-columns: 1fr;
       }
 
       .product {
         padding: 16px 18px;
         border-radius: 18px;
         border: 1px solid var(--border);
-        background: rgba(255, 255, 255, 0.75);
+        background: rgba(255, 255, 255, 0.78);
+        transition: transform 180ms ease, box-shadow 180ms ease;
+      }
+
+      .product:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 18px 40px rgba(31, 26, 23, 0.08);
       }
 
       .product header {
@@ -111,7 +190,7 @@
 
       .product h3 {
         margin: 0;
-        font-size: 1.1rem;
+        font-size: 1.05rem;
       }
 
       .price {
@@ -123,60 +202,175 @@
       .assistant-log,
       .help-copy {
         color: var(--muted);
-        line-height: 1.6;
+        line-height: 1.55;
       }
 
-      .chatbox {
+      .assistant-fab {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        width: 56px;
+        height: 56px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
         display: grid;
-        gap: 14px;
+        place-items: center;
+        box-shadow: 0 8px 26px rgba(35, 70, 74, 0.18);
+        cursor: pointer;
+        z-index: 70;
+      }
+
+      .assistant-fab:hover {
+        background: var(--accent-strong);
+      }
+
+      .assistant-fab svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+      }
+
+      .assistant-drawer {
+        position: fixed;
+        right: 20px;
+        bottom: 86px;
+        width: min(520px, calc(50vw - 20px));
+        max-height: min(72vh, 680px);
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 69;
+        opacity: 0;
+        transform: translateY(16px) scale(0.94);
+        transform-origin: bottom right;
+        pointer-events: none;
+        transition: opacity 200ms ease, transform 220ms ease;
+      }
+
+      .assistant-drawer::after {
+        content: "";
+        position: absolute;
+        right: 20px;
+        bottom: -8px;
+        width: 14px;
+        height: 14px;
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        transform: rotate(45deg);
+      }
+
+      .assistant-drawer.is-open {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+      }
+
+      .assistant-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .assistant-head strong {
+        font-size: 1rem;
+      }
+
+      .assistant-close {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        color: var(--accent-strong);
+        padding: 6px 10px;
+        cursor: pointer;
       }
 
       .assistant-log {
-        min-height: 300px;
-        border-radius: 18px;
+        min-height: 150px;
+        max-height: 280px;
+        overflow: auto;
+        border-radius: 12px;
         border: 1px solid var(--border);
-        padding: 16px;
-        background: rgba(255, 255, 255, 0.75);
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.95);
         white-space: pre-wrap;
+        font-size: 0.95rem;
       }
 
-      form {
+      .assistant-form {
         display: grid;
-        gap: 12px;
+        gap: 8px;
       }
 
-      textarea {
+      .assistant-message {
         width: 100%;
-        min-height: 110px;
+        min-height: 94px;
         resize: vertical;
-        border-radius: 16px;
+        border-radius: 12px;
         border: 1px solid var(--border);
-        padding: 14px 16px;
+        padding: 10px 12px;
         font: inherit;
         color: var(--text);
         background: #fff;
       }
 
-      button {
-        appearance: none;
+      .assistant-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .btn-primary {
         border: 0;
         border-radius: 999px;
-        padding: 12px 18px;
         background: var(--accent);
         color: #fff;
         font: inherit;
         font-weight: 700;
+        padding: 10px 16px;
         cursor: pointer;
-        justify-self: start;
       }
 
-      button:hover {
+      .btn-primary:hover {
         background: var(--accent-strong);
       }
 
-      @media (max-width: 900px) {
-        .layout {
+      @media (max-width: 980px) {
+        .hero-content {
           grid-template-columns: 1fr;
+        }
+
+        .hero-art-wrap {
+          min-height: 140px;
+        }
+
+        .hero-art {
+          inset: -6px -14px -10px -10px;
+          width: calc(100% + 24px);
+          mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 65%, rgba(0, 0, 0, 0));
+          -webkit-mask-image: linear-gradient(
+            to left,
+            rgba(0, 0, 0, 1) 65%,
+            rgba(0, 0, 0, 0)
+          );
+        }
+
+        .products.grid {
+          grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        }
+
+        .assistant-drawer {
+          width: min(520px, calc(100vw - 40px));
+          max-height: min(78vh, 680px);
         }
       }
     </style>
@@ -184,18 +378,70 @@
   <body>
     <main class="page">
       <section class="hero">
-        <p class="eyebrow">Minimalist web shop</p>
-        <h1>Thoughtful essentials, presented simply.</h1>
-        <p class="subtext">
-          Browse a small curated catalog and ask the built-in assistant questions about
-          the products, prices, or descriptions.
-        </p>
+        <div class="hero-content">
+          <div class="hero-copy">
+            <p class="eyebrow">Minimalist web shop</p>
+            <h1>Thoughtful essentials, presented simply.</h1>
+            <p class="subtext">
+              Browse a curated catalog and ask the built-in assistant questions about products,
+              pricing, and details.
+            </p>
+          </div>
+          <div class="hero-art-wrap" aria-hidden="true">
+            <svg class="hero-art" viewBox="0 0 680 360" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="shopBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#e0efe7" />
+                  <stop offset="100%" stop-color="#bfded8" />
+                </linearGradient>
+                <linearGradient id="shopStroke" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#2f5d62" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#2f5d62" stop-opacity="0.55" />
+                </linearGradient>
+              </defs>
+              <rect x="218" y="112" width="318" height="186" rx="22" fill="url(#shopBg)" />
+              <path d="M190 132h372l-28-70H218z" fill="#d2e8dd" />
+              <path d="M218 96h316" stroke="url(#shopStroke)" stroke-width="8" stroke-linecap="round" />
+              <path d="M217 132h319" stroke="#2f5d62" stroke-opacity="0.3" stroke-width="4" />
+              <rect x="258" y="174" width="72" height="124" rx="8" fill="#f9fffb" />
+              <rect x="352" y="174" width="70" height="56" rx="8" fill="#f9fffb" />
+              <rect x="438" y="174" width="70" height="56" rx="8" fill="#f9fffb" />
+              <rect x="352" y="242" width="156" height="56" rx="8" fill="#f9fffb" />
+              <path d="M212 132c8 20 28 30 50 26 18-3 29-12 36-26" fill="none" stroke="#2f5d62" stroke-opacity="0.45" stroke-width="8" />
+              <path d="M298 132c8 20 28 30 50 26 18-3 29-12 36-26" fill="none" stroke="#2f5d62" stroke-opacity="0.45" stroke-width="8" />
+              <path d="M384 132c8 20 28 30 50 26 18-3 29-12 36-26" fill="none" stroke="#2f5d62" stroke-opacity="0.45" stroke-width="8" />
+              <path d="M470 132c8 20 28 30 50 26 18-3 29-12 36-26" fill="none" stroke="#2f5d62" stroke-opacity="0.45" stroke-width="8" />
+              <circle cx="542" cy="82" r="12" fill="#2f5d62" fill-opacity="0.16" />
+              <circle cx="566" cy="104" r="6" fill="#2f5d62" fill-opacity="0.22" />
+            </svg>
+          </div>
+        </div>
       </section>
 
-      <section class="layout">
+      <section>
         <article class="panel">
-          <h2>Catalog</h2>
-          <div class="products">
+          <div class="catalog-head">
+            <h2>Catalog</h2>
+            <div class="view-toggle-wrap" aria-label="Catalog layout controls">
+              <button id="grid-view" class="icon-toggle" aria-label="Grid layout" aria-pressed="true" title="Grid layout" type="button">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="2" y="2" width="9" height="9" rx="1.2" />
+                  <rect x="13" y="2" width="9" height="9" rx="1.2" />
+                  <rect x="2" y="13" width="9" height="9" rx="1.2" />
+                  <rect x="13" y="13" width="9" height="9" rx="1.2" />
+                </svg>
+              </button>
+              <button id="list-view" class="icon-toggle" aria-label="List layout" aria-pressed="false" title="List layout" type="button">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="3" rx="1.5" />
+                  <rect x="3" y="10.5" width="18" height="3" rx="1.5" />
+                  <rect x="3" y="17" width="18" height="3" rx="1.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="products" class="products grid">
             {% for product in products %}
             <div class="product">
               <header>
@@ -207,48 +453,142 @@
             {% endfor %}
           </div>
         </article>
-
-        <aside class="panel">
-          <h2>Assistant</h2>
-          <div id="assistant-log" class="assistant-log">Ask about the catalog to get a short answer here.</div>
-          <form id="chat-form">
-            <label class="help-copy" for="message">Try: Which item is best for everyday use?</label>
-            <textarea id="message" name="message" placeholder="Ask a question about the products"></textarea>
-            <button type="submit">Send</button>
-          </form>
-        </aside>
       </section>
     </main>
 
-    <script>
-      const form = document.getElementById('chat-form');
-      const messageField = document.getElementById('message');
-      const assistantLog = document.getElementById('assistant-log');
+    <button id="assistant-fab" class="assistant-fab" aria-label="Open assistant" type="button">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" />
+      </svg>
+    </button>
 
-      form.addEventListener('submit', async (event) => {
+    <aside id="assistant-drawer" class="assistant-drawer" aria-hidden="true">
+      <div class="assistant-head">
+        <strong>Assistant</strong>
+        <button id="assistant-close" class="assistant-close" type="button">Close</button>
+      </div>
+      <div id="assistant-log" class="assistant-log">Ask about the catalog to get a short answer here.</div>
+      <form id="assistant-form" class="assistant-form">
+        <label class="help-copy" for="assistant-message">Try: Which item is best for everyday use?</label>
+        <textarea id="assistant-message" class="assistant-message" name="message" placeholder="Ask a question about the products"></textarea>
+        <div class="assistant-actions">
+          <button class="btn-primary" type="submit">Send</button>
+          <button id="assistant-clear" class="assistant-close" type="button">Clear</button>
+        </div>
+      </form>
+    </aside>
+
+    <script>
+      const productsEl = document.getElementById('products');
+      const gridBtn = document.getElementById('grid-view');
+      const listBtn = document.getElementById('list-view');
+      const fab = document.getElementById('assistant-fab');
+      const drawer = document.getElementById('assistant-drawer');
+      const closeBtn = document.getElementById('assistant-close');
+      const assistantForm = document.getElementById('assistant-form');
+      const assistantMessage = document.getElementById('assistant-message');
+      const assistantLog = document.getElementById('assistant-log');
+      const assistantClear = document.getElementById('assistant-clear');
+
+      const DEFAULT_HELP_TEXT = 'Ask about the catalog to get a short answer here.';
+
+      function setView(mode) {
+        const isList = mode === 'list';
+        productsEl.classList.toggle('list', isList);
+        productsEl.classList.toggle('grid', !isList);
+        gridBtn.setAttribute('aria-pressed', String(!isList));
+        listBtn.setAttribute('aria-pressed', String(isList));
+        try {
+          localStorage.setItem('viewMode', mode);
+        } catch (error) {
+          // ignore storage errors in restricted browsers
+        }
+      }
+
+      function openAssistant() {
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        assistantMessage.focus();
+      }
+
+      function closeAssistant() {
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
+
+      function initViewPreference() {
+        let preferredMode = 'grid';
+        try {
+          preferredMode = localStorage.getItem('viewMode') || 'grid';
+        } catch (error) {
+          preferredMode = 'grid';
+        }
+        setView(preferredMode === 'list' ? 'list' : 'grid');
+      }
+
+      async function requestAssistantReply(message) {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message }),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || 'Assistant request failed');
+        }
+        return data.reply;
+      }
+
+      gridBtn.addEventListener('click', () => setView('grid'));
+      listBtn.addEventListener('click', () => setView('list'));
+      fab.addEventListener('click', openAssistant);
+      closeBtn.addEventListener('click', closeAssistant);
+
+      document.addEventListener('click', (event) => {
+        if (!drawer.classList.contains('is-open')) {
+          return;
+        }
+        const clickInsideDrawer = drawer.contains(event.target);
+        const clickOnFab = fab.contains(event.target);
+        if (!clickInsideDrawer && !clickOnFab) {
+          closeAssistant();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeAssistant();
+        }
+      });
+
+      assistantClear.addEventListener('click', () => {
+        assistantMessage.value = '';
+        assistantLog.textContent = DEFAULT_HELP_TEXT;
+      });
+
+      assistantForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const message = messageField.value.trim();
+        const message = assistantMessage.value.trim();
         if (!message) {
           return;
         }
 
         assistantLog.textContent = 'Thinking...';
-
         try {
-          const response = await fetch('/api/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message }),
-          });
-          const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.detail || 'Assistant request failed');
-          }
-          assistantLog.textContent = data.reply;
+          assistantLog.textContent = await requestAssistantReply(message);
         } catch (error) {
-          assistantLog.textContent = error.message;
+          assistantLog.textContent = error.message || 'Assistant request failed';
         }
       });
+
+      assistantMessage.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          assistantForm.requestSubmit();
+        }
+      });
+
+      initViewPreference();
     </script>
   </body>
 </html>
